@@ -79,9 +79,45 @@ int task_two()
 			// I sense these are still needed
 			size_t across = j + 1;
 			size_t down = i + 1;
+			size_t iterations = 0; // Iterations say how many possible rotations there are
+		
+			// Check for conventional squares first
+			while (across < square_map.size())
+			{
+				if (down > square_map.size() - 1) break;
 
+				// Check the four corners
+				if (square_map[i][j] == '#' &&
+					square_map[i][across] == '#' &&
+					square_map[down][j] == '#' &&
+					square_map[down][across] == '#')
+					++squares;
+
+				// No possible rotations (out of bounds)
+				if (j == 0 || i == 0) 
+				{
+					++across;
+					++down;
+					++iterations;
+					continue;
+				}
+		
+				// Check all possible rotations
+				for (size_t x = 1; x <= iterations; ++x)
+				{
+					if (x > i || x > j || x > down || x > across) continue;
+
+					if (square_map[i - x][across - x] == '#' &&
+						square_map[down - x][j - x] == '#' &&
+						square_map[down - x][across - x] == '#')
+					++squares;
+				}
 			
-
+				// Update state
+				++across;
+				++down;
+				++iterations;
+			}
 		}
 	}
 
@@ -95,6 +131,6 @@ int main()
 
 	int two = task_two();
 	std::cout << "Task two: " << two << std::endl;
-
+	
 	return 0;
 }
