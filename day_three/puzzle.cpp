@@ -87,32 +87,61 @@ int task_two()
 				if (down > square_map.size() - 1) break;
 
 				// Check the four corners
-				if (square_map[i][j] == '#' &&
-					square_map[i][across] == '#' &&
-					square_map[down][j] == '#' &&
-					square_map[down][across] == '#')
-					++squares;
+				//if (square_map[i][j] == '#' &&
+				//	square_map[i][across] == '#' &&
+				//	square_map[down][j] == '#' &&
+				//	square_map[down][across] == '#')
+				//	++squares;
 
 				// No possible rotations (out of bounds)
-				if (j == 0 || i == 0) 
+				//if (j == 0 || i == 0) 
+				//{
+				//	++across;
+				//	++down;
+				//	++iterations;
+				//	continue;
+				//}
+	
+				// Check all possible rotations by checking hypotenuses
+				// NOTE: X, Y correspond to mathematical X and Y
+				// BUG: This overcounts
+				for (size_t x = j; x <= square_map.size(); ++x)
 				{
-					++across;
-					++down;
-					++iterations;
-					continue;
-				}
-		
-				// Check all possible rotations
-				for (size_t x = 1; x <= iterations; ++x)
-				{
-					if (x > i || x > j || x > down || x > across) continue;
+					for (size_t y = i; y <= square_map.size(); ++y)
+					{
+						int x_position = across + x;
+						int y_position = down + y;
+						
+						// Important bounds checks!
+						if (y_position >= square_map.size() || x_position >= square_map.size()) continue;
+						if (square_map[x_position][y_position] != '#') continue;
+					
+						// Move around the square
+						x_position -= y;
+						y_position += x;
 
-					if (square_map[i - x][across - x] == '#' &&
-						square_map[down - x][j - x] == '#' &&
-						square_map[down - x][across - x] == '#')
-					++squares;
+						if (x_position < 0 || y_position >= square_map.size()) continue;
+						if (square_map[x_position][y_position] != '#') continue;
+
+						// Move again
+						x_position -= x;
+						y_position -= y;
+
+						if (x_position <0 || y_position < 0) continue;
+						if (square_map[x_position][y_position] != '#') continue;
+
+						if (x_position == j) 
+						{
+							std::cout << "x: " << x_position << " " << x << std::endl;
+							std::cout << "j: " << j << std::endl;
+							std::cout << "y: " << y_position << " " << y << std::endl;
+							std::cout << "i: " << i << std::endl; 
+							std::cout << "\n\n\n" << std::endl;
+						}
+						++squares;
+					}
 				}
-			
+
 				// Update state
 				++across;
 				++down;
